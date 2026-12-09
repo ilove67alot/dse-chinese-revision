@@ -8,7 +8,9 @@
     { "src": "/(api/_lib|data|supabase|scripts)(/.*)?", "status": 404 },
     { "src": "/(router\\.php|README\\.md|\\.env.*)", "status": 404 },
     { "handle": "filesystem" },
+    { "src": "/auth/callback/?", "dest": "/api/auth.php" },
+    { "src": "/auth(?:\\.php)?/?", "dest": "/api/auth.php" },
     { "src": "/", "dest": "/api/index.php" },
-    { "src": "/(fanwen|flashcards|quiz|practice|writing)(?:\\.php)?/?", "dest": "/api/$1.php" }
+    { "src": "/(fanwen|flashcards|quiz|practice|writing|battle)(?:\\.php)?/?", "dest": "/api/$1.php" }
   ]
 }

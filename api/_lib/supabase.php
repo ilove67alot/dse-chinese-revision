@@ -28,6 +28,16 @@ function supabase_enabled(): bool
     return supabase_config() !== null;
 }
 
+/** The signed-in user's access token, sent as Authorization on later REST calls. */
+function supabase_user_token(?string $token = null, bool $set = false): ?string
+{
+    static $current = null;
+    if ($set) {
+        $current = ($token === null || $token === '') ? null : $token;
+    }
+    return $current;
+}
+
 /**
  * Calls the Supabase REST API (PostgREST). Returns decoded JSON, or throws on failure.
  */
@@ -38,7 +48,8 @@ function supabase_request(string $method, string $table, array $query = [], ?arr
         throw new RuntimeException('Supabase is not configured.');
     }
 
-    $url = $config['url'] . '/rest/v1/' . rawurlencode($table);
+    $path = implode('/', array_map('rawurlencode', explode('/', $table)));
+    $url = $config['url'] . '/rest/v1/' . $path;
     if ($query) {
         $url .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     }
@@ -48,8 +59,12 @@ function supabase_request(string $method, string $table, array $query = [], ?arr
         'Accept: application/json',
         'Content-Type: application/json',
     ];
-    // Legacy anon keys are JWTs and go in Authorization too; new sb_publishable_ keys must not.
-    if (str_starts_with($config['key'], 'eyJ')) {
+    // Prefer the signed-in user. Otherwise a legacy anon JWT goes in Authorization;
+    // new sb_publishable_ keys must not.
+    $userToken = supabase_user_token();
+    if ($userToken) {
+        $headers[] = 'Authorization: Bearer ' . $userToken;
+    } elseif (str_starts_with($config['key'], 'eyJ')) {
         $headers[] = 'Authorization: Bearer ' . $config['key'];
     }
     $headers = array_merge($headers, $extraHeaders);
