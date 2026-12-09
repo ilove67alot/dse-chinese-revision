@@ -1113,3 +1113,36 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   .battle-join input { width: 100%; }
   .battle-code { letter-spacing: 0.18em; text-indent: 0.18em; }
 }
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-left: auto;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.user-chip form { margin: 0; }
+
+.user-email {
+  font-family: var(--sans);
+  font-size: .78rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gate { max-width: 36rem; margin-top: 1.2rem; }
+.gate .btn { margin-top: .4rem; }
+
+@media (max-width: 920px) {
+  .user-email { max-width: 7.5rem; }
+}

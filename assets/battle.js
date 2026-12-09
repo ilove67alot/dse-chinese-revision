@@ -126,6 +126,7 @@
     if (!session.code) return;
     api('state').then(function (data) {
       if (!data.ok) {
+        if (data.error === 'auth') { window.location.assign('/'); return; }
         errorText = data.message || '未能讀取房間。';
         if (data.error === 'forbidden') {
           session.host = '';
@@ -165,6 +166,7 @@
     api(action, extra).then(function (data) {
       busy = false;
       if (!data.ok) {
+        if (data.error === 'auth') { window.location.assign('/'); return; }
         errorText = data.message || '未能完成這個操作，請再試一次。';
         paint();
         return;
@@ -271,7 +273,7 @@
         '<section class="battle-sheet"><h2>我是學生</h2>' +
         '<form data-act="join" class="battle-join">' +
         '<label>房間代碼<input name="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>' +
-        '<label>名字<input name="nickname" type="text" maxlength="16" autocomplete="nickname" required></label>' +
+        '<label>名字<input name="nickname" type="text" maxlength="16" autocomplete="nickname" value="' + esc(root.getAttribute('data-nickname') || '') + '"></label>' +
         '<button class="btn btn-primary" type="submit">加入</button></form>' +
         '<p class="muted small">代碼為 4 至 6 位，不含 0、1、I、L、O。</p></section></div>';
       root.innerHTML = html;

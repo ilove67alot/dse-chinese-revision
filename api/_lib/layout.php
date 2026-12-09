@@ -43,7 +43,7 @@ function category_select(string $selected): string
     return $html . '</select>';
 }
 
-function render_header(string $title, string $active = ''): void
+function render_header(string $title, string $active = '', bool $withNav = true): void
 {
     $nav = [
         'home' => ['/', '主頁'],
@@ -55,6 +55,7 @@ function render_header(string $title, string $active = ''): void
         'writing' => ['/writing.php', '寫作題目'],
     ];
     $pageTitle = $active === 'home' ? $title : $title . '｜DSE 中文溫習站';
+    $user = $withNav ? current_user() : null;
     ?>
 <!DOCTYPE html>
 <html lang="zh-Hant-HK">
@@ -72,12 +73,25 @@ function render_header(string $title, string $active = ''): void
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/"><span class="seal">文</span><span>DSE 中文溫習站</span></a>
-      <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">選單</button>
-      <nav id="site-nav" class="site-nav">
-        <?php foreach ($nav as $key => [$href, $label]): ?>
-          <a href="<?= $href ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= h($label) ?></a>
-        <?php endforeach; ?>
-      </nav>
+      <?php if ($withNav): ?>
+      <div class="header-tools">
+        <?php if ($user): ?>
+          <div class="user-chip">
+            <span class="user-email"><?= h($user['email'] !== '' ? $user['email'] : $user['name']) ?></span>
+            <form method="post" action="/auth.php">
+              <input type="hidden" name="action" value="signout">
+              <button class="btn btn-small" type="submit">登出</button>
+            </form>
+          </div>
+        <?php endif; ?>
+        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">選單</button>
+        <nav id="site-nav" class="site-nav">
+          <?php foreach ($nav as $key => [$href, $label]): ?>
+            <a href="<?= $href ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= h($label) ?></a>
+          <?php endforeach; ?>
+        </nav>
+      </div>
+      <?php endif; ?>
     </div>
   </header>
   <main class="wrap">
@@ -103,4 +117,9 @@ function render_footer(): void
 </body>
 </html>
 <?php
+}
+
+require_once __DIR__ . '/auth.php';
+if (!defined('AUTH_GATE_OFF')) {
+    require_auth();
 }
