@@ -50,6 +50,7 @@ function render_header(string $title, string $active = ''): void
         'fanwen' => ['/fanwen.php', '範文'],
         'flashcards' => ['/flashcards.php', '字詞卡'],
         'quiz' => ['/quiz.php', '字詞測驗'],
+        'battle' => ['/battle.php', '即時對戰'],
         'practice' => ['/practice.php', '範文練習'],
         'writing' => ['/writing.php', '寫作題目'],
     ];

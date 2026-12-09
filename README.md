@@ -8,6 +8,7 @@
 | 範文 | `/fanwen`, `/fanwen?code=yueyang` | 原文、段落大意、主旨、寫作手法、溫習重點、重點字詞 |
 | 字詞卡 | `/flashcards` | 706 張字詞卡，可按範文及類別（通假字／古今異義／詞類活用／一詞多義）篩選，「已掌握」標記存在學生自己的瀏覽器 |
 | 字詞測驗 | `/quiz` | 隨機多項選擇題（10／20／30 題），交卷後即時評分 |
+| 即時對戰 | `/battle` | 老師開房，學生憑代碼同時作答字詞選擇題，即時排名 |
 | 範文練習 | `/practice` | 每篇範文 5 題原創 DSE 模式題目（選擇題及短答），交卷後顯示答案及解說 |
 | 寫作題目 | `/writing` | DSE 卷二歷屆寫作題目，實用寫作（甲部）與命題寫作分開，可按年份及題型篩選 |
 
@@ -21,8 +22,9 @@
 
 1. 貼上 `supabase/migrations/20261121000000_init_schema.sql` 的全部內容，然後按 Run。
 2. 貼上 `supabase/seed.sql` 的全部內容，然後按 Run。
+3. 貼上 `supabase/migrations/20261209100000_battle.sql` 的全部內容，然後按 Run。即時對戰要用這一個檔案；如果第 1、2 步以前已經做過，只跑第 3 步即可。
 
-兩個檔案都可以重複執行，不會產生重複資料。
+三個檔案都可以重複執行，不會產生重複資料。
 
 如果你在 Supabase 用了 GitHub integration（Project Settings → Integrations → GitHub），請把 "Supabase directory" 設成 `dse-chinese-revision/supabase`（如果本資料夾就是 repo 根目錄，則設成 `supabase`）。這樣 migration 會在合併到 production branch 時自動執行。不過 Supabase 只會為 preview branch 自動執行 `seed.sql`，所以 production 仍然要在 SQL Editor 手動執行一次 `seed.sql`。
 
@@ -32,6 +34,7 @@
 - 內容資料表（`fanwen`、`vocab`、`practice_questions`、`writing_questions`）只供公開讀取，不能寫入。
 - `writing_questions.source_url` 及 `verification` 是內部欄位，公開 API 讀不到。
 - `quiz_attempts` 只可新增，不可讀取；分數和題數都有範圍檢查。
+- 即時對戰的 `rooms`、`players`、`questions`、`answers` 不開放直接讀寫。建立房間、加入、作答和讀取公開狀態都經 `battle_*` 函式。答題期間讀不到正確答案，也不能改別人的分數。評分在網站的 PHP 完成，資料庫會拒絕和公式不符的分數。
 - 網站只需要 **anon / publishable key**，不需要也不應該使用 service_role / secret key。
 
 ### 3. 部署到 Vercel
@@ -58,6 +61,8 @@ php -S localhost:8000 router.php                 # 只用 data/ 的 JSON
 # 或連接 Supabase：
 SUPABASE_URL=https://xxxx.supabase.co SUPABASE_ANON_KEY=xxxx php -S localhost:8000 router.php
 ```
+
+未設定上述兩個環境變數時，`/battle` 會說明即時對戰需要 Supabase，其餘頁面仍用 `data/` 的 JSON。主持頁要保持開啟；約 45 秒沒有心跳，房間會結束。
 
 ## 修改內容
 

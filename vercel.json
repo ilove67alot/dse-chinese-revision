@@ -9,6 +9,6 @@
     { "src": "/(router\\.php|README\\.md|\\.env.*)", "status": 404 },
     { "handle": "filesystem" },
     { "src": "/", "dest": "/api/index.php" },
-    { "src": "/(fanwen|flashcards|quiz|practice|writing)(?:\\.php)?/?", "dest": "/api/$1.php" }
+    { "src": "/(fanwen|flashcards|quiz|practice|writing|battle)(?:\\.php)?/?", "dest": "/api/$1.php" }
   ]
 }

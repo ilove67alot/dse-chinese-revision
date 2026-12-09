@@ -38,7 +38,8 @@ function supabase_request(string $method, string $table, array $query = [], ?arr
         throw new RuntimeException('Supabase is not configured.');
     }
 
-    $url = $config['url'] . '/rest/v1/' . rawurlencode($table);
+    $path = implode('/', array_map('rawurlencode', explode('/', $table)));
+    $url = $config['url'] . '/rest/v1/' . $path;
     if ($query) {
         $url .= '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     }
