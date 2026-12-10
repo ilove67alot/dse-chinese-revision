@@ -2,11 +2,10 @@
 declare(strict_types=1);
 
 // php scripts/battle_test.php
-// Checks scoring, the local battle stand-in, and the Google sign-in gate.
-// The stand-in is not a real Supabase or Google account.
+// Checks scoring, the local battle stand-in, and that pages open with no account.
+// The stand-in is not a real Supabase.
 
 require_once dirname(__DIR__) . '/api/_lib/battle.php';
-require_once dirname(__DIR__) . '/api/_lib/auth.php';
 require_once dirname(__DIR__) . '/scripts/battle_engine.php';
 
 $failed = 0;
@@ -43,20 +42,22 @@ for ($i = 0; $i < 30; $i++) {
     $code = battle_make_code();
     check(battle_code_ok($code) && !preg_match('/[01ILO]/', $code), 'room code avoids ambiguous characters');
 }
-check(auth_safe_next('https://evil.test/fanwen.php') === '/', 'rejects off-site next');
-check(auth_safe_next('//evil.test') === '/', 'rejects protocol-relative next');
-check(auth_safe_next('/fanwen.php?code=yueyang') === '/fanwen.php?code=yueyang', 'keeps a local next path');
-
 $battleSql = (string) file_get_contents(dirname(__DIR__) . '/supabase/migrations/20261209100000_battle.sql');
 $authSql = (string) file_get_contents(dirname(__DIR__) . '/supabase/migrations/20261209120000_require_signin.sql');
+$publicSql = (string) file_get_contents(dirname(__DIR__) . '/supabase/migrations/20261210190000_restore_public_access.sql');
 check(str_contains($battleSql, '600 + ((400 * (20000 - p_elapsed_ms)) / 20000)'), 'SQL score formula matches PHP');
 check(str_contains($battleSql, 'enable row level security'), 'RLS is enabled on the battle tables');
 check(!str_contains($battleSql, 'force row level security'), 'RLS is not forced, so the security-definer functions can still read');
 check(str_contains($battleSql, 'case when q.closed_at is not null then q.correct_index else null end'), 'public state hides the key until close');
 check(!preg_match('/grant select on public\.questions/i', $battleSql), 'anon is not granted the questions table');
-check(str_contains($authSql, 'revoke select on public.fanwen, public.vocab, public.practice_questions from anon'), 'anon cannot read content');
-check(str_contains($authSql, 'revoke execute on function public.battle_state(text, text) from anon'), 'anon cannot read battle state');
-check(substr_count($authSql, 'for select to authenticated using (true)') === 4, 'signed-in read policies');
+check(str_contains($authSql, 'revoke select on public.fanwen, public.vocab, public.practice_questions from anon'), 'old sign-in migration is kept');
+check(str_contains($authSql, 'revoke execute on function public.battle_state(text, text) from anon'), 'old sign-in migration still revokes anon battle');
+check(substr_count($authSql, 'for select to authenticated using (true)') === 4, 'old sign-in policies stay in that file');
+check(str_contains($publicSql, 'grant select on public.fanwen, public.vocab, public.practice_questions to anon'), 'anon can read content again');
+check(str_contains($publicSql, 'grant insert (kind, fanwen_code, category, score, total, nickname) on public.quiz_attempts to anon'), 'anon can insert quiz attempts');
+check(str_contains($publicSql, 'grant execute on function public.battle_state(text, text) to anon, authenticated'), 'anon can call battle state');
+check(substr_count($publicSql, 'for select to anon, authenticated using (true)') === 4, 'public read policies');
+check(substr_count($publicSql, 'drop policy if exists') >= 10, 'restore migration drops policies before recreating them');
 
 $db = sys_get_temp_dir() . '/dse-battle-engine.sqlite';
 @unlink($db);
@@ -98,7 +99,6 @@ check($engine->state('AB2K7', '')['room']['status'] === 'ended', 'room ends afte
 $root = dirname(__DIR__);
 $sqlite = sys_get_temp_dir() . '/dse-battle-http.sqlite';
 @unlink($sqlite);
-@unlink($sqlite . '.auth.json');
 $standinLog = sys_get_temp_dir() . '/dse-standin.log';
 $siteLog = sys_get_temp_dir() . '/dse-site.log';
 $openLog = sys_get_temp_dir() . '/dse-open.log';
@@ -183,44 +183,61 @@ try {
     exit(1);
 }
 
-$locked = http_call('GET', 'http://127.0.0.1:8767/', null, sys_get_temp_dir() . '/dse-empty.cookie');
-check(str_contains($locked['body'], '這個網站需要已連接的 Supabase，目前尚未設定。'), 'missing Supabase explains itself');
-check(!str_contains($locked['body'], 'action=google') && !str_contains($locked['body'], '岳陽樓記') && !str_contains($locked['body'], 'fanwen-grid'), 'missing Supabase does not open the booklet');
+$openHome = http_call('GET', 'http://127.0.0.1:8767/', null, sys_get_temp_dir() . '/dse-empty.cookie');
+check(str_contains($openHome['body'], 'fanwen-grid') && str_contains($openHome['body'], '岳陽樓記'), 'missing Supabase still opens the booklet');
+check(str_contains($openHome['body'], '示範模式'), 'missing Supabase says it is using the built-in bank');
+check(!str_contains($openHome['body'], 'Google') && !str_contains($openHome['body'], '請先登入'), 'missing Supabase has no sign-in screen');
 
 $guest = sys_get_temp_dir() . '/dse-guest.cookie';
 @unlink($guest);
-foreach (['/', '/fanwen.php', '/flashcards.php', '/quiz.php', '/practice.php', '/writing.php', '/battle.php'] as $path) {
+$markers = [
+    '/' => 'fanwen-grid',
+    '/fanwen.php' => '十二篇範文',
+    '/flashcards.php' => '字詞卡',
+    '/quiz.php' => '字詞測驗',
+    '/practice.php' => '範文練習',
+    '/writing.php' => '歷屆卷二寫作題目',
+    '/battle.php' => '即時對戰',
+];
+foreach ($markers as $path => $marker) {
     $page = http_call('GET', 'http://127.0.0.1:8765' . $path, null, $guest);
-    check(str_contains($page['body'], '使用 Google 帳戶登入'), "$path shows Google sign-in");
-    check(!str_contains($page['body'], 'type="password"') && !str_contains($page['body'], 'fanwen-grid'), "$path hides the booklet");
+    check($page['status'] === 200 && str_contains($page['body'], $marker), "$path opens without an account");
+    check(!str_contains($page['body'], 'Google') && !str_contains($page['body'], '請先登入') && !str_contains($page['body'], '>登出<'), "$path has no sign-in");
 }
-$denied = http_call('POST', 'http://127.0.0.1:8765/battle.php', ['action' => 'create'], $guest);
-$deniedJson = json_decode($denied['body'], true);
-check($denied['status'] === 401 && ($deniedJson['error'] ?? '') === 'auth', 'battle API rejects an unsigned session');
-check(!str_contains($denied['body'], 'host_token'), 'unsigned battle response has no host token');
+$battlePage = http_call('GET', 'http://127.0.0.1:8765/battle.php', null, $guest);
+$battleJs = (string) file_get_contents(dirname(__DIR__) . '/assets/battle.js');
+check(str_contains($battlePage['body'], '/assets/battle.js') && !str_contains($battlePage['body'], 'data-nickname'), 'battle page has no preset nickname');
+check(str_contains($battleJs, '我是學生') && str_contains($battleJs, 'name="nickname"') && str_contains($battleJs, 'required'), 'battle join asks for a typed nickname');
+check(!str_contains($battleJs, 'data-nickname') && !str_contains($battleJs, 'auth'), 'battle script does not use a saved Google name');
+$gone = http_call('GET', 'http://127.0.0.1:8765/auth/callback', null, $guest);
+check($gone['status'] === 404 && !str_contains($gone['body'], 'Google'), 'auth callback is gone');
 
 $teacher = sys_get_temp_dir() . '/dse-teacher.cookie';
 $student = sys_get_temp_dir() . '/dse-student.cookie';
 @unlink($teacher);
 @unlink($student);
-$signed = http_call('GET', 'http://127.0.0.1:8765/auth.php?action=google&next=/', null, $teacher, true);
-check(str_contains($signed['body'], 'fanwen-grid') && str_contains($signed['body'], 'teacher@school.test'), 'Google sign-in reaches the home page');
-check(str_contains($signed['body'], '>登出<'), 'header has sign out');
 
 $created = http_call('POST', 'http://127.0.0.1:8765/battle.php', ['action' => 'create'], $teacher);
 $createdJson = json_decode($created['body'], true);
-check(!empty($createdJson['ok']) && battle_code_ok((string) ($createdJson['code'] ?? '')), 'host creates a room after sign-in');
+check(!empty($createdJson['ok']) && battle_code_ok((string) ($createdJson['code'] ?? '')), 'host creates a room with no account');
 $code = (string) ($createdJson['code'] ?? '');
 $hostToken = (string) ($createdJson['host_token'] ?? '');
 
-http_call('GET', 'http://127.0.0.1:8765/auth.php?action=google&next=/battle.php', null, $student, true);
-$joined = http_call('POST', 'http://127.0.0.1:8765/battle.php', [
+$emptyJoin = http_call('POST', 'http://127.0.0.1:8765/battle.php', [
     'action' => 'join',
     'code' => $code,
     'nickname' => '',
 ], $student);
+$emptyJson = json_decode($emptyJoin['body'], true);
+check(($emptyJson['error'] ?? '') === 'bad_nickname', 'empty nickname is rejected');
+
+$joined = http_call('POST', 'http://127.0.0.1:8765/battle.php', [
+    'action' => 'join',
+    'code' => $code,
+    'nickname' => '陳小明',
+], $student);
 $joinedJson = json_decode($joined['body'], true);
-check(($joinedJson['nickname'] ?? '') === '陳小明', 'empty nickname uses the Google name');
+check(($joinedJson['nickname'] ?? '') === '陳小明', 'join uses the typed nickname');
 
 $started = http_call('POST', 'http://127.0.0.1:8765/battle.php', [
     'action' => 'start',
@@ -257,19 +274,6 @@ check(is_int($correct) && is_int($score), 'reveal shows the key and the score');
 if (is_int($correct) && is_int($score)) {
     check($correct === 0 ? $score >= 600 && $score <= 1000 : $score === 0, 'score matches the PHP check');
 }
-
-$ch = curl_init('http://127.0.0.1:8765/auth.php');
-curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => 'action=signout',
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_COOKIEJAR => $teacher,
-    CURLOPT_COOKIEFILE => $teacher,
-    CURLOPT_FOLLOWLOCATION => true,
-]);
-$afterOut = (string) curl_exec($ch);
-curl_close($ch);
-check(str_contains($afterOut, '使用 Google 帳戶登入') && !str_contains($afterOut, 'fanwen-grid'), 'sign out returns to the Google screen');
 
 if ($failed > 0) {
     fwrite(STDERR, "$failed checks failed\n");

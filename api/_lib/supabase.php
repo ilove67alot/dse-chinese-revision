@@ -28,18 +28,9 @@ function supabase_enabled(): bool
     return supabase_config() !== null;
 }
 
-/** The signed-in user's access token, sent as Authorization on later REST calls. */
-function supabase_user_token(?string $token = null, bool $set = false): ?string
-{
-    static $current = null;
-    if ($set) {
-        $current = ($token === null || $token === '') ? null : $token;
-    }
-    return $current;
-}
-
 /**
- * Calls the Supabase REST API (PostgREST). Returns decoded JSON, or throws on failure.
+ * Calls the Supabase REST API (PostgREST) with the anon key.
+ * Returns decoded JSON, or throws on failure.
  */
 function supabase_request(string $method, string $table, array $query = [], ?array $body = null, array $extraHeaders = []): mixed
 {
@@ -59,12 +50,8 @@ function supabase_request(string $method, string $table, array $query = [], ?arr
         'Accept: application/json',
         'Content-Type: application/json',
     ];
-    // Prefer the signed-in user. Otherwise a legacy anon JWT goes in Authorization;
-    // new sb_publishable_ keys must not.
-    $userToken = supabase_user_token();
-    if ($userToken) {
-        $headers[] = 'Authorization: Bearer ' . $userToken;
-    } elseif (str_starts_with($config['key'], 'eyJ')) {
+    // A legacy anon JWT goes in Authorization. New sb_publishable_ keys must not.
+    if (str_starts_with($config['key'], 'eyJ')) {
         $headers[] = 'Authorization: Bearer ' . $config['key'];
     }
     $headers = array_merge($headers, $extraHeaders);

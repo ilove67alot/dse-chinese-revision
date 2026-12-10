@@ -7,11 +7,6 @@ if (str_starts_with($path, '/assets/') && is_file(__DIR__ . $path)) {
     return false;
 }
 
-if ($path === '/auth' || $path === '/auth.php' || $path === '/auth/callback') {
-    require __DIR__ . '/api/auth.php';
-    return true;
-}
-
 if ($path === '/' || $path === '/index.php') {
     $page = 'index';
 } elseif (preg_match('#^/(fanwen|flashcards|quiz|practice|writing|battle)(?:\.php)?/?$#', $path, $m)) {

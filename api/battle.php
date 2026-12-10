@@ -24,7 +24,7 @@ foreach (get_fanwen_list() as $item) {
 ?>
 <h1 class="page-title">即時對戰</h1>
 <p class="lead">全班同時回答同一組選擇題。主持建立房間，學生憑代碼加入。</p>
-<div id="battle-root" data-nickname="<?= h(auth_nickname()) ?>">
+<div id="battle-root">
   <p class="muted">正在準備房間……</p>
 </div>
 <noscript><p class="empty">此頁需要瀏覽器腳本，才能即時更新題目和分數。</p></noscript>
@@ -134,9 +134,6 @@ function battle_action_join(SupabaseBattleStore $store, array $body): array
 {
     $code = battle_normalize_code((string) ($body['code'] ?? ''));
     $nickname = battle_normalize_nickname((string) ($body['nickname'] ?? ''));
-    if ($nickname === '') {
-        $nickname = auth_nickname();
-    }
     if (!battle_code_ok($code)) {
         return battle_fail(['error' => 'bad_code']);
     }
