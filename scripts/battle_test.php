@@ -208,6 +208,7 @@ $battleJs = (string) file_get_contents(dirname(__DIR__) . '/assets/battle.js');
 check(str_contains($battlePage['body'], '/assets/battle.js') && !str_contains($battlePage['body'], 'data-nickname'), 'battle page has no preset nickname');
 check(str_contains($battleJs, '我是學生') && str_contains($battleJs, 'name="nickname"') && str_contains($battleJs, 'required'), 'battle join asks for a typed nickname');
 check(!str_contains($battleJs, 'data-nickname') && !str_contains($battleJs, 'auth'), 'battle script does not use a saved Google name');
+check(str_contains($battleJs, 'host_play') && str_contains($battleJs, '一同作答') && str_contains($battleJs, 'startCreate'), 'host can choose to join as a participant');
 $gone = http_call('GET', 'http://127.0.0.1:8765/auth/callback', null, $guest);
 check($gone['status'] === 404 && !str_contains($gone['body'], 'Google'), 'auth callback is gone');
 
@@ -273,6 +274,43 @@ check(is_int($correct) && is_int($score), 'reveal shows the key and the score');
 if (is_int($correct) && is_int($score)) {
     check($correct === 0 ? $score >= 600 && $score <= 1000 : $score === 0, 'score matches the PHP check');
 }
+
+// A host can also play: create a room, then join it with their own nickname and
+// keep both tokens. This is exactly the create-then-join the client runs.
+$hostPlay = sys_get_temp_dir() . '/dse-hostplay.cookie';
+@unlink($hostPlay);
+$hpCreated = json_decode(http_call('POST', 'http://127.0.0.1:8765/battle.php', ['action' => 'create'], $hostPlay)['body'], true);
+$hpCode = (string) ($hpCreated['code'] ?? '');
+$hpHost = (string) ($hpCreated['host_token'] ?? '');
+check(!empty($hpCreated['ok']) && battle_code_ok($hpCode) && $hpHost !== '', 'host-participant: room created');
+
+$hpJoined = json_decode(http_call('POST', 'http://127.0.0.1:8765/battle.php', [
+    'action' => 'join', 'code' => $hpCode, 'nickname' => '主持',
+], $hostPlay)['body'], true);
+$hpPlayer = (string) ($hpJoined['player_token'] ?? '');
+check(($hpJoined['nickname'] ?? '') === '主持' && $hpPlayer !== '', 'host-participant: host joins as a player');
+
+$hpStarted = json_decode(http_call('POST', 'http://127.0.0.1:8765/battle.php', [
+    'action' => 'start', 'host_token' => $hpHost, 'codes' => ['yueyang'],
+], $hostPlay)['body'], true);
+check(($hpStarted['status'] ?? '') === 'question', 'host-participant: the host can start the game');
+
+$hpAnswered = json_decode(http_call('POST', 'http://127.0.0.1:8765/battle.php', [
+    'action' => 'answer', 'player_token' => $hpPlayer, 'choice' => 0,
+], $hostPlay)['body'], true);
+check(!empty($hpAnswered['accepted']), 'host-participant: the host can submit an answer');
+
+$hpRevealed = json_decode(http_call('POST', 'http://127.0.0.1:8765/battle.php', [
+    'action' => 'reveal', 'host_token' => $hpHost, 'player_token' => $hpPlayer,
+], $hostPlay)['body'], true);
+$hpScored = false;
+foreach ($hpRevealed['players'] ?? [] as $person) {
+    if (($person['nickname'] ?? '') === '主持' && is_int($person['score'] ?? null)) {
+        $hpScored = true;
+    }
+}
+check($hpScored, 'host-participant: the host is on the board with a score');
+check(($hpRevealed['question']['your_choice'] ?? null) === 0, 'host-participant: reveal reflects the host own answer at once');
 
 if ($failed > 0) {
     fwrite(STDERR, "$failed checks failed\n");
