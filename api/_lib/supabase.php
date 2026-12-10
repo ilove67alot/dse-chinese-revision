@@ -17,7 +17,7 @@ function supabase_config(): ?array
     static $config = false;
     if ($config === false) {
         $url = env_first('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL');
-        $key = env_first('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY');
+        $key = env_first('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
         $config = ($url && $key) ? ['url' => rtrim($url, '/'), 'key' => $key] : null;
     }
     return $config;
