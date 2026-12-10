@@ -87,13 +87,19 @@ function render_header(string $title, string $active = ''): void
 function render_footer(): void
 {
     $mode = data_mode();
+    $hint = match (supabase_problem()) {
+        'missing_url' => '網站讀不到 SUPABASE_URL。',
+        'missing_key' => '網站讀到 SUPABASE_URL，但讀不到 SUPABASE_ANON_KEY 或 SUPABASE_KEY。',
+        'secret_key' => '設定的是 service_role／secret key，網站拒絕使用；請改用 anon 或 publishable key。',
+        default => '',
+    };
     ?>
   </main>
   <footer class="site-footer">
     <div class="wrap">
       <p>HKDSE 中國語文 十二篇指定文言經典精選篇章溫習站</p>
       <?php if ($mode === 'local'): ?>
-        <p class="mode-note">示範模式：未連接資料庫，正使用內置題庫，測驗成績不會儲存。</p>
+        <p class="mode-note">示範模式：未連接資料庫，正使用內置題庫，測驗成績不會儲存。<?= h($hint) ?></p>
       <?php elseif ($mode === 'fallback'): ?>
         <p class="mode-note">暫時未能連接資料庫，正使用內置題庫，測驗成績不會儲存。</p>
       <?php endif; ?>
