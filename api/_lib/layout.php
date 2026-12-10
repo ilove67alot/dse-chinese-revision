@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+// Keep PHP notices and warnings out of the HTTP response (they would corrupt JSON
+// replies and break headers); they still go to the server log.
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
 require_once __DIR__ . '/data.php';
 
 function h(?string $value): string

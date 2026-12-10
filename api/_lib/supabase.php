@@ -71,7 +71,6 @@ function supabase_request(string $method, string $table, array $query = [], ?arr
     $response = curl_exec($ch);
     $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
-    curl_close($ch);
 
     if ($response === false) {
         throw new RuntimeException('Supabase request failed: ' . $error);
