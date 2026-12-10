@@ -990,6 +990,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
   text-transform: uppercase;
 }
 
+.battle-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: .45rem !important;
+  width: 100%;
+  cursor: pointer;
+}
+
+.battle-check input {
+  width: auto !important;
+  min-width: 0;
+}
+
+.battle-host-name[hidden] { display: none; }
+
 .battle-texts {
   display: grid;
   grid-template-columns: 1fr 1fr;
