@@ -1,48 +1,15 @@
 <?php
 declare(strict_types=1);
 
-/** Environment variable names are case-sensitive on Vercel, so each name is also tried in lower case. */
 function env_first(string ...$names): ?string
 {
     foreach ($names as $name) {
-        foreach ([$name, strtolower($name)] as $candidate) {
-            $value = getenv($candidate);
-            if ($value !== false && trim($value) !== '') {
-                return trim($value);
-            }
+        $value = getenv($name);
+        if ($value !== false && trim($value) !== '') {
+            return trim($value);
         }
     }
     return null;
-}
-
-/** True for a service_role / secret key, which bypasses Row Level Security. */
-function supabase_key_is_secret(string $key): bool
-{
-    if (str_starts_with($key, 'sb_secret_')) {
-        return true;
-    }
-    $parts = explode('.', $key);
-    if (count($parts) !== 3) {
-        return false;
-    }
-    $claims = json_decode((string) base64_decode(strtr($parts[1], '-_', '+/'), false), true);
-    return is_array($claims) && ($claims['role'] ?? '') === 'service_role';
-}
-
-/** Why Supabase is not connected: 'missing_url', 'missing_key', 'secret_key', or null when it is configured. */
-function supabase_problem(): ?string
-{
-    supabase_config();
-    return supabase_config_state();
-}
-
-function supabase_config_state(?string $set = null, bool $replace = false): ?string
-{
-    static $state = null;
-    if ($replace) {
-        $state = $set;
-    }
-    return $state;
 }
 
 function supabase_config(): ?array
@@ -50,24 +17,8 @@ function supabase_config(): ?array
     static $config = false;
     if ($config === false) {
         $url = env_first('SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL');
-        $key = env_first(
-            'SUPABASE_ANON_KEY',
-            'SUPABASE_PUBLISHABLE_KEY',
-            'SUPABASE_KEY',
-            'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-            'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'
-        );
-        $config = null;
-        if (!$url) {
-            supabase_config_state('missing_url', true);
-        } elseif (!$key) {
-            supabase_config_state('missing_key', true);
-        } elseif (supabase_key_is_secret($key)) {
-            error_log('[supabase] refusing a service_role / secret key; use the anon or publishable key');
-            supabase_config_state('secret_key', true);
-        } else {
-            $config = ['url' => rtrim($url, '/'), 'key' => $key];
-        }
+        $key = env_first('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+        $config = ($url && $key) ? ['url' => rtrim($url, '/'), 'key' => $key] : null;
     }
     return $config;
 }

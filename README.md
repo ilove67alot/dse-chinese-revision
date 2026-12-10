@@ -44,9 +44,9 @@
 2. Framework Preset 選 **Other**，Build Command 和 Output Directory 留空。
 3. 在 **Environment Variables** 加入以下兩個變數（數值在 Supabase → Project Settings → API）：
    - `SUPABASE_URL`，例如 `https://abcd1234.supabase.co`
-   - `SUPABASE_ANON_KEY`，即 anon 或 publishable key（也可以叫 `SUPABASE_KEY`；變數名稱用小寫亦可）。網站會拒絕 service_role／secret key。
+   - `SUPABASE_ANON_KEY`，即 anon 或 publishable key
    如果你用 Vercel 的 Supabase integration，它會自動加入的 `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY` 或 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` 也可以直接使用。變數要勾選 **Production**。新增或修改變數後，要到 **Deployments** 對最新一次部署按 **Redeploy**，新的值才會生效。
-4. 按 Deploy。頁尾若出現「示範模式：未連接資料庫」，代表網站讀不到上面兩個變數，同一行會說明缺少哪一個。PHP 由 `vercel.json` 指定的社群 runtime [`vercel-php`](https://github.com/vercel-community/php) 執行，不需要其他設定。
+4. 按 Deploy。頁尾若出現「示範模式：未連接資料庫」，代表網站讀不到上面兩個變數。PHP 由 `vercel.json` 指定的社群 runtime [`vercel-php`](https://github.com/vercel-community/php) 執行，不需要其他設定。
 
 ### 4. 查看學生成績
 
