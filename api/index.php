@@ -10,14 +10,19 @@ render_header('DSE 中文溫習站', 'home');
 <section class="hero">
   <p class="eyebrow">HKDSE 中國語文</p>
   <h1>十二篇範文，一站溫習</h1>
-  <p class="lead">原文、段落大意、主旨及寫作手法，配合 <?= $vocabCount ?> 個重點字詞的字詞卡和測驗、範文練習題、歷屆卷二寫作題目，以及課室即時對戰。</p>
+  <p class="lead">把零散筆記、難記的文言字詞和欠缺操練，收在同一個自主溫習平台。十二篇都有原文、段落大意、主旨及寫作手法；字詞卡按通假字、古今異義、詞類活用、一詞多義分類；字詞測驗隨機抽題，每答一題即時解說。適合 DSE 考生系統化重溫、檢視弱項，也適合初中同學提早打好文言文和寫作基礎。不用登入。</p>
   <div class="hero-actions">
-    <a class="btn btn-primary" href="/quiz.php">開始字詞測驗</a>
+    <a class="btn btn-primary" href="/battle.php">進入即時對戰</a>
     <a class="btn" href="/fanwen.php">瀏覽範文</a>
+    <a class="btn" href="/quiz.php">開始字詞測驗</a>
   </div>
 </section>
 
 <section class="feature-grid">
+  <a class="feature" href="/battle.php">
+    <h2>即時對戰</h2>
+    <p>本站亮點：同學同時作答同一組字詞題，即時比拼排名，邊玩邊鞏固所學。</p>
+  </a>
   <a class="feature" href="/fanwen.php">
     <h2>範文筆記</h2>
     <p>原文、段落大意、主旨、寫作手法及溫習重點。</p>
@@ -28,11 +33,7 @@ render_header('DSE 中文溫習站', 'home');
   </a>
   <a class="feature" href="/quiz.php">
     <h2>字詞測驗</h2>
-    <p>隨機抽題的選擇題，提交後即時顯示答案及解說。</p>
-  </a>
-  <a class="feature" href="/battle.php">
-    <h2>即時對戰</h2>
-    <p>老師建立房間，學生輸入代碼同時作答，答完即時顯示排名。</p>
+    <p>隨機抽題。每答一題，立即顯示正解和解釋。</p>
   </a>
   <a class="feature" href="/practice.php">
     <h2>範文練習</h2>
@@ -40,7 +41,7 @@ render_header('DSE 中文溫習站', 'home');
   </a>
   <a class="feature" href="/writing.php">
     <h2>寫作題目</h2>
-    <p>歷屆卷二題目，可按年份及實用寫作／命題寫作篩選。</p>
+    <p>歷屆卷二題目，另有初中寫作基礎練習，可按題型起步。</p>
   </a>
 </section>
 

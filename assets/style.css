@@ -779,6 +779,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
 .option:has(input:checked) { border-color: var(--accent); background: var(--accent-wash); }
 .option input { margin-top: .45rem; }
 .option.is-answer { border-color: var(--moss); background: var(--moss-wash); }
+.option.is-picked-wrong { border-color: var(--accent); background: var(--accent-wash); }
+.quiz-progress {
+  margin: 1rem 0 .2rem;
+  font-family: var(--sans);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.junior-note {
+  margin: .7rem 0 0;
+  padding: .55rem .8rem;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  color: var(--muted);
+  font-size: .98rem;
+}
 .is-correct { border-left: 3px solid var(--moss); }
 .is-wrong { border-left: 3px solid var(--accent); }
 .your-answer { color: var(--accent); margin: .2rem 0; }

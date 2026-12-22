@@ -9,7 +9,7 @@ if ($code === '') {
     render_header('範文', 'fanwen');
     ?>
     <h1 class="page-title">十二篇範文</h1>
-    <p class="lead">選擇一篇範文，查看原文、段落大意、主旨及寫作手法。</p>
+    <p class="lead">選擇一篇範文，查看原文、段落大意、主旨及寫作手法。初中同學可以先讀原文和段落大意，再看主旨。</p>
     <div class="fanwen-grid">
       <?php foreach ($list as $item): ?>
         <a class="fanwen-card" href="/fanwen.php?code=<?= h($item['code']) ?>">
@@ -50,6 +50,7 @@ render_header($item['title'], 'fanwen');
     <span class="tag"><?= h($item['source']) ?></span>
   </p>
   <p class="lead"><?= h($item['intro']) ?></p>
+  <p class="junior-note">初中起步：先讀原文，對照段落大意；再看主旨和寫作手法。難字可到字詞卡按類別溫習。</p>
   <div class="hero-actions">
     <a class="btn btn-primary" href="/flashcards.php?fanwen=<?= h($code) ?>">字詞卡</a>
     <a class="btn" href="/quiz.php?fanwen=<?= h($code) ?>">字詞測驗</a>
