@@ -123,6 +123,11 @@ function get_practice_questions(string $code): array
     );
 }
 
+function get_junior_writing(): array
+{
+    return read_json('junior_writing.json');
+}
+
 function get_writing_questions(): array
 {
     // Newest exam first, then 練習卷, then 樣本試卷.

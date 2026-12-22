@@ -37,7 +37,14 @@ $pager = function () use ($page, $pages, $pageUrl): string {
 render_header('字詞卡', 'flashcards');
 ?>
 <h1 class="page-title">字詞卡</h1>
-<p class="lead">點擊卡片翻轉查看解釋。標記「已掌握」的卡片會記錄在這部裝置上。</p>
+<p class="lead">點擊卡片翻轉查看解釋。可按通假字、古今異義、詞類活用、一詞多義分類溫習。標記「已掌握」的卡片會記錄在這部裝置上。</p>
+
+<nav class="tabs" aria-label="字詞類別">
+  <a href="/flashcards.php?<?= h(http_build_query(array_filter(['fanwen' => $fanwen]))) ?>"<?= $category === '' ? ' aria-current="page"' : '' ?>>全部</a>
+  <?php foreach (VOCAB_CATEGORIES as $cat): ?>
+    <a href="/flashcards.php?<?= h(http_build_query(array_filter(['fanwen' => $fanwen, 'category' => $cat]))) ?>"<?= $category === $cat ? ' aria-current="page"' : '' ?>><?= h($cat) ?></a>
+  <?php endforeach; ?>
+</nav>
 
 <form class="filters" method="get" action="/flashcards.php">
   <label>範文 <?= fanwen_select($fanwen) ?></label>

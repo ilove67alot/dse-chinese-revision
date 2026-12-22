@@ -11,7 +11,7 @@ if (!isset($titles[$code])) {
     render_header('範文練習', 'practice');
     ?>
     <h1 class="page-title">範文練習</h1>
-    <p class="lead">仿 DSE 題型的原創練習：選擇題提交後自動批改，短答題可對照參考答案自行評分。</p>
+    <p class="lead">仿 DSE 題型的原創練習：選擇題提交後自動批改，短答題可對照參考答案自行評分。初中同學可先做選擇題，再嘗試短答。</p>
     <div class="fanwen-grid">
       <?php foreach (get_fanwen_list() as $item): ?>
         <a class="fanwen-card" href="/practice.php?code=<?= h($item['code']) ?>">
