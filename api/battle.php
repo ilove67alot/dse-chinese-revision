@@ -207,7 +207,8 @@ function battle_action_start(SupabaseBattleStore $store, array $body): array
     if (empty($begun['ok'])) {
         return battle_fail($begun);
     }
-    return battle_present($store->state((string) $begun['code'], ''), fanwen_titles());
+    $player = battle_token($body['player_token'] ?? '');
+    return battle_present($store->state((string) $begun['code'], $player), fanwen_titles());
 }
 
 /** @param array<string, mixed> $body */
@@ -253,7 +254,8 @@ function battle_action_reveal(SupabaseBattleStore $store, array $body): array
         }
         $code = (string) ($ping['code'] ?? '');
     }
-    return battle_present($store->state($code, ''), fanwen_titles());
+    $player = battle_token($body['player_token'] ?? '');
+    return battle_present($store->state($code, $player), fanwen_titles());
 }
 
 /** @param array<string, mixed> $body */
@@ -267,7 +269,8 @@ function battle_action_next(SupabaseBattleStore $store, array $body): array
     if (empty($next['ok'])) {
         return battle_fail($next);
     }
-    return battle_present($store->state((string) $next['code'], ''), fanwen_titles());
+    $player = battle_token($body['player_token'] ?? '');
+    return battle_present($store->state((string) $next['code'], $player), fanwen_titles());
 }
 
 /** @param array<string, mixed> $body */
@@ -281,5 +284,6 @@ function battle_action_end(SupabaseBattleStore $store, array $body): array
     if (empty($closed['ok'])) {
         return battle_fail($closed);
     }
-    return battle_present($store->state((string) $closed['code'], ''), fanwen_titles());
+    $player = battle_token($body['player_token'] ?? '');
+    return battle_present($store->state((string) $closed['code'], $player), fanwen_titles());
 }

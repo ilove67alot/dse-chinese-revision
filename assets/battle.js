@@ -29,6 +29,8 @@
   var busy = false;
   var errorText = '';
   var revealAt = 0;
+  var hostPlayPref = false;
+  var hostNamePref = '';
 
   function save() {
     if (session.host) sessionStorage.setItem(KEY_HOST, session.host); else sessionStorage.removeItem(KEY_HOST);
@@ -196,6 +198,59 @@
     });
   }
 
+  /** Create a room. When play is true the host also joins as a participant, keeping both tokens. */
+  function startCreate(play, nickname) {
+    if (busy) return;
+    nickname = (nickname || '').trim();
+    hostPlayPref = !!play;
+    hostNamePref = nickname;
+    if (play && nickname === '') {
+      errorText = '請先輸入你的名字，才能一同作答。';
+      paint();
+      return;
+    }
+    busy = true;
+    errorText = '';
+    session.player = '';
+    api('create').then(function (data) {
+      if (!data.ok) {
+        busy = false;
+        errorText = data.message || '未能完成這個操作，請再試一次。';
+        paint();
+        return;
+      }
+      session.host = data.host_token;
+      session.player = '';
+      session.code = data.code;
+      draft = [];
+      if (!play) {
+        busy = false;
+        save();
+        loop();
+        return;
+      }
+      api('join', { code: data.code, nickname: nickname }).then(function (joined) {
+        busy = false;
+        if (joined && joined.ok) {
+          session.player = joined.player_token;
+        } else {
+          errorText = (joined && joined.message) || '已建立房間，但未能以參加者身分加入，你仍可主持。';
+        }
+        save();
+        loop();
+      }).catch(function () {
+        busy = false;
+        errorText = '已建立房間，但未能以參加者身分加入，你仍可主持。';
+        save();
+        loop();
+      });
+    }).catch(function () {
+      busy = false;
+      errorText = '暫時未能連接對戰服務，請稍後再試。';
+      paint();
+    });
+  }
+
   function leave() {
     session.host = '';
     session.player = '';
@@ -267,7 +322,11 @@
     if (!session.code || !state) {
       html += '<div class="battle-split">' +
         '<section class="battle-sheet"><h2>我是主持</h2><p>建立房間後，把代碼讀給學生。</p>' +
-        '<button type="button" class="btn btn-primary" data-act="create">建立房間</button></section>' +
+        '<form data-act="create" class="battle-join">' +
+        '<label class="battle-check"><input type="checkbox" name="host_play"' + (hostPlayPref ? ' checked' : '') + '> 我也要一同作答</label>' +
+        '<label class="battle-host-name"' + (hostPlayPref ? '' : ' hidden') + '>名字<input name="host_nickname" type="text" maxlength="16" autocomplete="nickname" value="' + esc(hostNamePref) + '"></label>' +
+        '<button class="btn btn-primary" type="submit">建立房間</button></form>' +
+        '<p class="muted small">只開房不作答，就不用勾選。</p></section>' +
         '<section class="battle-sheet"><h2>我是學生</h2>' +
         '<form data-act="join" class="battle-join">' +
         '<label>房間代碼<input name="code" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>' +
@@ -349,8 +408,7 @@
     var button = event.target.closest('[data-act]');
     if (!button || button.disabled) return;
     var act = button.dataset.act;
-    if (act === 'create') run('create');
-    else if (act === 'start') run('start', { codes: draft || [] });
+    if (act === 'start') run('start', { codes: draft || [] });
     else if (act === 'reveal') run('reveal');
     else if (act === 'next') run('next');
     else if (act === 'end') run('end');
@@ -366,7 +424,16 @@
 
   root.addEventListener('change', function (event) {
     var box = event.target;
-    if (!box.matches || !box.matches('input[data-code]')) return;
+    if (!box.matches) return;
+    if (box.matches('input[name="host_play"]')) {
+      hostPlayPref = box.checked;
+      var nameField = root.querySelector('.battle-host-name');
+      var nameInput = root.querySelector('input[name="host_nickname"]');
+      if (nameField) nameField.hidden = !box.checked;
+      if (box.checked && nameInput) nameInput.focus();
+      return;
+    }
+    if (!box.matches('input[data-code]')) return;
     draft = Array.prototype.map.call(
       root.querySelectorAll('input[data-code]:checked'),
       function (input) { return input.getAttribute('data-code'); }
@@ -376,7 +443,13 @@
 
   root.addEventListener('submit', function (event) {
     var form = event.target;
-    if (!form || form.dataset.act !== 'join') return;
+    if (!form) return;
+    if (form.dataset.act === 'create') {
+      event.preventDefault();
+      startCreate(form.host_play && form.host_play.checked, form.host_nickname ? form.host_nickname.value : '');
+      return;
+    }
+    if (form.dataset.act !== 'join') return;
     event.preventDefault();
     run('join', { code: form.code.value, nickname: form.nickname.value });
   });
