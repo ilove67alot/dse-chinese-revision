@@ -144,7 +144,7 @@
   "fanwen_code": "lunren",
   "piece": "論仁",
   "word": "由",
-  "sentence": "爲仁由己，而由人乎哉？",
+  "sentence": "為仁由己，而由人乎哉？",
   "definition": "憑",
   "pos": "動詞",
   "categories": [
@@ -414,7 +414,7 @@
   "definition": "憂愁、操勞",
   "pos": "動詞",
   "categories": [
-   "一詞多義"
+   "一般"
   ],
   "tongjia": null,
   "note": null
@@ -424,7 +424,7 @@
   "fanwen_code": "lunren",
   "piece": "論孝",
   "word": "葬",
-  "sentence": "死葬之以禮。",
+  "sentence": "死，葬之以禮。",
   "definition": "埋葬",
   "pos": "動詞",
   "categories": [
@@ -448,95 +448,11 @@
   "note": null
  },
  {
-  "id": "lunren-033",
-  "fanwen_code": "lunren",
-  "piece": "論孝",
-  "word": "色",
-  "sentence": "色難。",
-  "definition": "和悅的臉色",
-  "pos": "名詞",
-  "categories": [
-   "一般"
-  ],
-  "tongjia": null,
-  "note": null
- },
- {
-  "id": "lunren-034",
-  "fanwen_code": "lunren",
-  "piece": "論孝",
-  "word": "服",
-  "sentence": "有事，弟子服其勞。",
-  "definition": "承擔、從事",
-  "pos": "動詞",
-  "categories": [
-   "一般"
-  ],
-  "tongjia": null,
-  "note": null
- },
- {
-  "id": "lunren-035",
-  "fanwen_code": "lunren",
-  "piece": "論孝",
-  "word": "勞",
-  "sentence": "有事，弟子服其勞。",
-  "definition": "勞務、操勞的事",
-  "pos": "名詞",
-  "categories": [
-   "一詞多義"
-  ],
-  "tongjia": null,
-  "note": null
- },
- {
-  "id": "lunren-036",
-  "fanwen_code": "lunren",
-  "piece": "論孝",
-  "word": "先生",
-  "sentence": "有酒食，先生饌。",
-  "definition": "父兄、長輩",
-  "pos": "名詞",
-  "categories": [
-   "古今異義"
-  ],
-  "tongjia": null,
-  "note": "今義指老師或對男子的尊稱"
- },
- {
-  "id": "lunren-037",
-  "fanwen_code": "lunren",
-  "piece": "論孝",
-  "word": "饌",
-  "sentence": "有酒食，先生饌。",
-  "definition": "吃喝、享用",
-  "pos": "動詞",
-  "categories": [
-   "一般"
-  ],
-  "tongjia": null,
-  "note": null
- },
- {
-  "id": "lunren-038",
-  "fanwen_code": "lunren",
-  "piece": "論孝",
-  "word": "曾",
-  "sentence": "曾是以為孝乎？",
-  "definition": "竟然、難道",
-  "pos": "副詞",
-  "categories": [
-   "一般"
-  ],
-  "tongjia": null,
-  "note": null
- },
- {
   "id": "lunren-039",
   "fanwen_code": "lunren",
   "piece": "論孝",
   "word": "別",
-  "sentence": "不敬，何以別乎？",
+  "sentence": "不敬，何以別乎！",
   "definition": "區別",
   "pos": "動詞",
   "categories": [

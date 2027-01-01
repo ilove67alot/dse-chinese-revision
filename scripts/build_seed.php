@@ -62,7 +62,9 @@ $out .= upsert('vocab',
     array_map(fn($v) => [
         lit($v['id']), lit($v['fanwen_code']), lit($v['piece']), lit($v['word']), lit($v['sentence']),
         lit($v['definition']), lit($v['pos']), text_array($v['categories']), lit($v['tongjia']), lit($v['note']),
-    ], $read('vocab.json')));
+    ], $vocab = $read('vocab.json')));
+
+$out .= "delete from public.vocab where id in ('lunren-033', 'lunren-034', 'lunren-035', 'lunren-036', 'lunren-037', 'lunren-038');\n\n";
 
 $out .= upsert('practice_questions',
     ['id', 'fanwen_code', 'sort_order', 'qtype', 'prompt', 'options', 'answer', 'explanation', 'marks'],
